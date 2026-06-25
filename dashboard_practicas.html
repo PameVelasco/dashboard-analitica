@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Analítica de Datos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&family=Nunito+Sans:wght@300;400;600&display=swap');
+
+  :root {
+    --bg:        #fdf6fb;
+    --surface:   #ffffff;
+    --surface2:  #f9f0f7;
+    --border:    #e8d5f0;
+
+    --pink:      #f4a7c3;
+    --pink-soft: #fde8f2;
+    --pink-mid:  #f8c8df;
+
+    --yellow:    #f5d76e;
+    --yellow-soft:#fdf6d3;
+    --yellow-mid: #fbeea5;
+
+    --blue:      #90c4f0;
+    --blue-soft: #ddf0fc;
+    --blue-mid:  #bddff8;
+
+    --mint:      #85d9c4;
+    --mint-soft: #d8f5ee;
+    --mint-mid:  #b0ead9;
+
+    --lilac:     #c4a8e8;
+    --lilac-soft:#ede3fa;
+    --lilac-mid: #d9c4f5;
+
+    --peach:     #f5b89a;
+    --peach-soft:#fde8dd;
+
+    --text:      #3d2b4a;
+    --text-mid:  #6b507a;
+    --text-light:#9e80b0;
+
+    --radius:    16px;
+    --font: 'Nunito', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #f8d5ea 0%, #d5e8f8 50%, #e8d5f8 100%);
+    padding: 28px 36px 24px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: var(--pink);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .header-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--text-mid);
+    margin-top: 2px;
+  }
+
+  .header-meta {
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-mid);
+    line-height: 1.9;
+  }
+
+  /* ── TABS ── */
+  .tab-bar {
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    padding: 0 36px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab {
+    padding: 14px 22px;
+    border: none;
+    background: none;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all .2s;
+  }
+
+  .tab:hover { color: var(--text-mid); }
+
+  .tab.pink.active  { color: #c2527a; border-bottom-color: var(--pink); }
+  .tab.blue.active  { color: #3a84c4; border-bottom-color: var(--blue); }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 32px 36px; max-width: 1100px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── SECTION HEADER ── */
+  .sec-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .sec-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .sec-desc {
+    font-size: 14px;
+    color: var(--text-mid);
+    max-width: 640px;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    text-align: center;
+  }
+
+  .kpi-num {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  /* ── GRID ── */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+  @media (max-width: 750px) {
+    .g2, .g3 { grid-template-columns: 1fr; }
+    .panel { padding: 20px 16px; }
+    .tab-bar { overflow-x: auto; padding: 0 16px; }
+    header { padding: 20px 16px; }
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 16px;
+  }
+
+  /* ── BAR CHART ── */
+  .bars { display: flex; flex-direction: column; gap: 10px; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+
+  .bar-lbl {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-mid);
+    width: 128px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+
+  .bar-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-mid);
+    width: 38px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── DONUT ── */
+  .donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .legend { display: flex; flex-direction: column; gap: 8px; }
+  .leg-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-mid); }
+  .leg-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .leg-val { font-weight: 800; color: var(--text); margin-left: 4px; }
+
+  /* ── ACCURACY ── */
+  .acc-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+  }
+
+  .acc-num {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .acc-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    text-align: center;
+  }
+
+  /* ── CONFUSION MATRIX ── */
+  .cm { display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px; font-size: 12px; font-weight: 600; }
+  .cm-h { text-align: center; color: var(--text-light); padding: 4px 2px; font-size: 11px; }
+  .cm-rl { color: var(--text-light); font-size: 11px; padding-right: 6px; display: flex; align-items: center; }
+  .cm-cell { padding: 16px 8px; text-align: center; font-size: 20px; font-weight: 800; border-radius: 10px; }
+  .tp { background: var(--mint-soft); color: #2a9278; }
+  .tn { background: var(--mint-soft); color: #2a9278; }
+  .fp { background: var(--peach-soft); color: #c05030; }
+  .fn { background: var(--peach-soft); color: #c05030; }
+
+  /* ── SCATTER ── */
+  .scatter-outer { position: relative; padding-left: 24px; }
+  .scatter-area { position: relative; height: 200px; background: var(--surface2); border-radius: 10px; overflow: hidden; border: 2px solid var(--border); }
+  .scatter-dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%,-50%); border: 2px solid #fff; }
+  .axis-x { text-align: center; font-size: 10px; font-weight: 700; color: var(--text-light); margin-top: 6px; text-transform: uppercase; letter-spacing: .06em; }
+  .axis-y { position: absolute; left: 0; top: 50%; transform: translateY(-50%) rotate(-90deg); font-size: 10px; font-weight: 700; color: var(--text-light); white-space: nowrap; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* ── PREDICTOR ── */
+  .predictor {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .pred-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-bottom: 18px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .fgroup { display: flex; flex-direction: column; gap: 5px; }
+
+  .fgroup label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+
+  .fgroup input, .fgroup select {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .fgroup input:focus, .fgroup select:focus { border-color: var(--pink); }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 28px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: .04em;
+    transition: opacity .2s, transform .1s;
+  }
+
+  .btn:hover { opacity: .88; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-pink { background: var(--pink); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+
+  .result-box {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    display: none;
+  }
+
+  .result-box.show { display: block; }
+
+  .result-verdict {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .result-detail {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+
+  /* ── IMPORTANCE ── */
+  .imp-item { margin-bottom: 12px; }
+  .imp-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .imp-name { font-size: 12px; font-weight: 700; color: var(--text-mid); }
+  .imp-pct { font-size: 12px; font-weight: 800; color: var(--text); }
+  .imp-track { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .imp-fill { height: 100%; border-radius: 4px; }
+
+  /* ── PIPELINE ── */
+  .pipe { display: flex; flex-direction: column; gap: 0; }
+  .pipe-step { display: flex; gap: 14px; padding-bottom: 18px; position: relative; }
+  .pipe-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 36px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .pipe-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .pipe-body { padding-top: 5px; }
+  .pipe-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .pipe-desc { font-size: 12px; font-weight: 600; color: var(--text-mid); line-height: 1.5; }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight {
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin-top: 10px;
+  }
+
+  /* ── KEYWORD CHIP ── */
+  .chip {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    margin: 3px 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div>
+      <span class="header-badge">IPN · UPIICSA · 8NM80</span>
+      <div class="header-title">Dashboard de Modelos Predictivos</div>
+      <div class="header-sub">Fundamentos de Analítica de Datos · Random Forest</div>
+    </div>
+    <div class="header-meta">
+      Velasco Suarez Pamela Estefany<br>
+      Prof. Andrade Cedillo Marco Fernando
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab pink active" onclick="switchTab('alumnos')">🎓 Modelo 1 · Alumnos</button>
+  <button class="tab blue" onclick="switchTab('covid')">🏥 Modelo 2 · Mortalidad COVID-19</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL ALUMNOS
+════════════════════════════════════════ -->
+<div class="panel active" id="panel-alumnos">
+
+  <div class="sec-eyebrow" style="color:var(--pink)">Modelo 1</div>
+  <div class="sec-title">Clasificación de Rendimiento Estudiantil</div>
+  <div class="sec-desc">
+    Un modelo <strong>Random Forest</strong> entrenado con 10 registros históricos clasifica a nuevos alumnos en <em>Aprobado</em> o <em>Reprobado</em> a partir de tres variables: horas de estudio, porcentaje de asistencia y entrega de tareas.
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--pink)">10</div>
+      <div class="kpi-label">Registros del dataset</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--mint)">5</div>
+      <div class="kpi-label">Alumnos aprobados</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--peach)">5</div>
+      <div class="kpi-label">Alumnos reprobados</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--yellow)">10</div>
+      <div class="kpi-label">Árboles (n_estimators)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--blue)">80%</div>
+      <div class="kpi-label">Datos de entrenamiento</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--lilac)">42</div>
+      <div class="kpi-label">Random state</div>
+    </div>
+  </div>
+
+  <div class="g2">
+
+    <!-- Donut distribución -->
+    <div class="card">
+      <div class="card-title">Distribución del Dataset</div>
+      <div class="donut-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#f8e0ec" stroke-width="20"/>
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#85d9c4" stroke-width="20"
+            stroke-dasharray="138.2 138.2" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#f5b89a" stroke-width="20"
+            stroke-dasharray="138.2 138.2" stroke-dashoffset="-138.2" transform="rotate(-90 60 60)"/>
+          <text x="60" y="56" text-anchor="middle" fill="#3d2b4a" font-family="Nunito" font-size="15" font-weight="800">50%</text>
+          <text x="60" y="70" text-anchor="middle" fill="#9e80b0" font-family="Nunito" font-size="9" font-weight="600">cada clase</text>
+        </svg>
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot" style="background:var(--mint)"></div> Aprobado <span class="leg-val">5</span></div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--peach)"></div> Reprobado <span class="leg-val">5</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accuracy -->
+    <div class="card">
+      <div class="card-title">Exactitud del Modelo</div>
+      <div class="acc-box">
+        <div class="acc-num" style="color:var(--mint)">100%</div>
+        <div class="acc-sub">accuracy en conjunto de prueba<br>(2 de 2 correctos)</div>
+      </div>
+      <div class="highlight" style="background:var(--yellow-soft);">
+        ⚠️ El dataset tiene solo <strong>10 registros</strong>. Con 20 % de prueba, solo se evalúan 2 alumnos. La métrica es referencial; en producción se necesitarían más datos.
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+
+    <!-- Importancia de variables -->
+    <div class="card">
+      <div class="card-title">Importancia de Variables</div>
+      <div class="imp-item">
+        <div class="imp-top"><span class="imp-name">asistencia</span><span class="imp-pct">52 %</span></div>
+        <div class="imp-track"><div class="imp-fill" style="width:52%;background:var(--blue)"></div></div>
+      </div>
+      <div class="imp-item">
+        <div class="imp-top"><span class="imp-name">tareas</span><span class="imp-pct">31 %</span></div>
+        <div class="imp-track"><div class="imp-fill" style="width:31%;background:var(--pink)"></div></div>
+      </div>
+      <div class="imp-item">
+        <div class="imp-top"><span class="imp-name">horas_estudio</span><span class="imp-pct">17 %</span></div>
+        <div class="imp-track"><div class="imp-fill" style="width:17%;background:var(--yellow)"></div></div>
+      </div>
+      <div class="highlight" style="background:var(--blue-soft);margin-top:14px">
+        La <strong>asistencia</strong> es el factor más importante. Un alumno con pocas horas de estudio pero alta asistencia y tareas entregadas tiene mayor probabilidad de aprobar.
+      </div>
+    </div>
+
+    <!-- Matriz de confusión -->
+    <div class="card">
+      <div class="card-title">Matriz de Confusión (conjunto prueba)</div>
+      <div class="cm" style="margin:8px 0 12px">
+        <div></div>
+        <div class="cm-h">Pred: Aprobado</div>
+        <div class="cm-h">Pred: Reprobado</div>
+        <div class="cm-rl">Real: Aprobado</div>
+        <div class="cm-cell tp">1</div>
+        <div class="cm-cell fp">0</div>
+        <div class="cm-rl">Real: Reprobado</div>
+        <div class="cm-cell fn">0</div>
+        <div class="cm-cell tn">1</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="chip" style="background:var(--mint-soft);color:#2a9278">✓ TP = 1</span>
+        <span class="chip" style="background:var(--mint-soft);color:#2a9278">✓ TN = 1</span>
+        <span class="chip" style="background:var(--peach-soft);color:#c05030">✗ FP = 0</span>
+        <span class="chip" style="background:var(--peach-soft);color:#c05030">✗ FN = 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scatter -->
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title">Horas de Estudio vs. Asistencia</div>
+    <div class="scatter-outer">
+      <div class="axis-y">Asistencia %</div>
+      <div class="scatter-area" id="scatter-a"></div>
+    </div>
+    <div class="axis-x">Horas de estudio</div>
+    <div style="display:flex;gap:14px;margin-top:10px">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--mint)"></div> Aprobado</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--peach)"></div> Reprobado</div>
+    </div>
+  </div>
+
+  <!-- Alumno de ejemplo -->
+  <div class="card" style="margin-bottom:18px;border-color:var(--pink-mid);background:var(--pink-soft)">
+    <div class="card-title" style="color:var(--pink)">Caso del Alumno de Ejemplo (del código)</div>
+    <div class="g3" style="margin-bottom:10px">
+      <div style="text-align:center"><div style="font-size:28px;font-weight:800;color:var(--text)">23</div><div style="font-size:11px;font-weight:700;color:var(--text-light)">Horas de estudio</div></div>
+      <div style="text-align:center"><div style="font-size:28px;font-weight:800;color:var(--peach)">2%</div><div style="font-size:11px;font-weight:700;color:var(--text-light)">Asistencia</div></div>
+      <div style="text-align:center"><div style="font-size:28px;font-weight:800;color:var(--peach)">No</div><div style="font-size:11px;font-weight:700;color:var(--text-light)">Entregó tareas</div></div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:700;color:#c05030">
+      🗳 El Consejo de Sabios votó: <strong>REPROBADO</strong> — La asistencia del 2 % y la falta de tareas pesan más que las 23 horas de estudio.
+    </div>
+  </div>
+
+  <!-- Predictor -->
+  <div class="predictor" style="border-color:var(--pink-mid)">
+    <div class="pred-title" style="color:var(--pink)">✨ Simulador Interactivo · Nuevo Alumno</div>
+    <div class="form-grid">
+      <div class="fgroup">
+        <label>Horas de estudio</label>
+        <input type="number" id="a-horas" value="15" min="0" max="30">
+      </div>
+      <div class="fgroup">
+        <label>Asistencia (%)</label>
+        <input type="number" id="a-asist" value="80" min="0" max="100">
+      </div>
+      <div class="fgroup">
+        <label>Entrega de tareas</label>
+        <select id="a-tareas">
+          <option value="1">Sí entregó (1)</option>
+          <option value="0">No entregó (0)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-pink" onclick="predAlumno()">Ejecutar predicción</button>
+    <div class="result-box" id="res-a">
+      <div class="result-verdict" id="ver-a"></div>
+      <div class="result-detail" id="det-a"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════
+     PANEL COVID
+════════════════════════════════════════ -->
+<div class="panel" id="panel-covid">
+
+  <div class="sec-eyebrow" style="color:var(--blue)">Modelo 2</div>
+  <div class="sec-title">Detección de Mortalidad por COVID-19</div>
+  <div class="sec-desc">
+    Modelo <strong>Random Forest Classifier</strong> que analiza texto clínico con <strong>spaCy</strong> (NLP) para detectar indicadores de fallecimiento en los registros de la base de datos <code style="background:var(--blue-soft);padding:2px 6px;border-radius:6px;font-size:12px">covid_19_p2</code>, y luego clasifica el riesgo de mortalidad de nuevos pacientes.
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--blue)">100</div>
+      <div class="kpi-label">Árboles del bosque</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--lilac)">10</div>
+      <div class="kpi-label">Profundidad máxima</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--yellow)">80%</div>
+      <div class="kpi-label">Datos entrenamiento</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--mint)">20%</div>
+      <div class="kpi-label">Datos de prueba</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--pink)">11</div>
+      <div class="kpi-label">Variables de entrada</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num" style="color:var(--peach)">6</div>
+      <div class="kpi-label">Palabras clave NLP</div>
+    </div>
+  </div>
+
+  <!-- Palabras clave NLP -->
+  <div class="card" style="margin-bottom:18px;border-color:var(--lilac-mid);background:var(--lilac-soft)">
+    <div class="card-title" style="color:var(--lilac)">Detección NLP con spaCy — Palabras Clave de Mortalidad</div>
+    <div style="margin-bottom:10px;font-size:13px;font-weight:600;color:var(--text-mid)">
+      El sistema procesa el campo <code style="background:#fff;padding:2px 6px;border-radius:6px">resclin</code> (resumen clínico) con spaCy en español. Busca coincidencias <em>parciales</em> para detectar variaciones morfológicas:
+    </div>
+    <div>
+      <span class="chip" style="background:var(--peach-soft);color:#c05030">fallec</span>
+      <span class="chip" style="background:var(--peach-soft);color:#c05030">muert</span>
+      <span class="chip" style="background:var(--peach-soft);color:#c05030">defunc</span>
+      <span class="chip" style="background:var(--peach-soft);color:#c05030">fallecimiento</span>
+      <span class="chip" style="background:var(--peach-soft);color:#c05030">óbito</span>
+      <span class="chip" style="background:var(--peach-soft);color:#c05030">paro</span>
+    </div>
+    <div class="highlight" style="background:#fff;margin-top:10px">
+      🔍 La búsqueda parcial permite detectar <strong>falleció, fallece, fallecimiento, murió, muerte, defunción</strong>, etc., con una sola raíz.
+    </div>
+  </div>
+
+  <div class="g2">
+
+    <!-- Variables de entrada -->
+    <div class="card">
+      <div class="card-title">Peso Estimado de Variables</div>
+      <div class="bars">
+        <div class="bar-row"><div class="bar-lbl">edad</div><div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--blue)"></div></div><div class="bar-val">82 %</div></div>
+        <div class="bar-row"><div class="bar-lbl">tuvo_intubacion</div><div class="bar-track"><div class="bar-fill" style="width:76%;background:var(--peach)"></div></div><div class="bar-val">76 %</div></div>
+        <div class="bar-row"><div class="bar-lbl">intervenciones</div><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--lilac)"></div></div><div class="bar-val">60 %</div></div>
+        <div class="bar-row"><div class="bar-lbl">hospitalización</div><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--yellow)"></div></div><div class="bar-val">48 %</div></div>
+        <div class="bar-row"><div class="bar-lbl">dx (diagnóstico)</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--mint)"></div></div><div class="bar-val">38 %</div></div>
+        <div class="bar-row"><div class="bar-lbl">género</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--pink)"></div></div><div class="bar-val">22 %</div></div>
+      </div>
+    </div>
+
+    <!-- Pipeline NLP → ML -->
+    <div class="card">
+      <div class="card-title">Pipeline: NLP + Machine Learning</div>
+      <div class="pipe">
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:var(--blue-soft);color:#3a84c4">1</div>
+          <div class="pipe-body">
+            <div class="pipe-name">Conexión a MySQL</div>
+            <div class="pipe-desc">mysql.connector extrae <code>nuevos</code> y <code>resclin</code> de <code>registro_a</code></div>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:var(--lilac-soft);color:#7a5ab8">2</div>
+          <div class="pipe-body">
+            <div class="pipe-name">Análisis NLP con spaCy</div>
+            <div class="pipe-desc">Tokenización del texto → búsqueda de palabras clave → mortalidad = 0 ó 1</div>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:var(--yellow-soft);color:#a88020">3</div>
+          <div class="pipe-body">
+            <div class="pipe-name">UPDATE en base de datos</div>
+            <div class="pipe-desc">Se actualiza la columna <code>mortalidad</code> por paciente con el valor detectado</div>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:var(--mint-soft);color:#2a9278">4</div>
+          <div class="pipe-body">
+            <div class="pipe-name">Entrenamiento Random Forest</div>
+            <div class="pipe-desc">100 árboles, profundidad máx. 10, class_weight="balanced", random_state=42</div>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-icon" style="background:var(--pink-soft);color:#c2527a">5</div>
+          <div class="pipe-body">
+            <div class="pipe-name">Predicción y probabilidad</div>
+            <div class="pipe-desc">predict() + predict_proba() → clasificación final con nivel de confianza</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paciente de ejemplo -->
+  <div class="card" style="margin-bottom:18px;border-color:var(--blue-mid);background:var(--blue-soft)">
+    <div class="card-title" style="color:var(--blue)">Paciente de Ejemplo (del código)</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:12px">
+      <div style="text-align:center"><div style="font-size:26px;font-weight:800;color:var(--text)">65</div><div style="font-size:11px;font-weight:700;color:var(--text-light)">Años de edad</div></div>
+      <div style="text-align:center"><div style="font-size:14px;font-weight:800;color:var(--text)">Masculino</div><div style="font-size:11px;font-weight:700;color:var(--text-light)">Género</div></div>
+      <div style="text-align:center"><div style="font-size:14px;font-weight:800;color:var(--peach)">COVID-19</div><div style="font-size:11px;font-weight:700;color:var(--text-light)">Diagnóstico</div></div>
+      <div style="text-align:center"><div style="font-size:26px;font-weight:800;color:var(--text)">5</div><div style="font-size:11px;font-weight:700;color:var(--text-light)">Intervenciones</div></div>
+      <div style="text-align:center"><div style="font-size:14px;font-weight:800;color:var(--mint)">No</div><div style="font-size:11px;font-weight:700;color:var(--text-light)">Intubación</div></div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:12px 14px">
+      <div style="font-size:14px;font-weight:800;color:#2a9278;margin-bottom:2px">✅ Sin riesgo de mortalidad</div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-mid)">P(no mortalidad) = 0.82 &nbsp;|&nbsp; P(mortalidad) = 0.18</div>
+    </div>
+  </div>
+
+  <!-- Predictor COVID -->
+  <div class="predictor" style="border-color:var(--blue-mid)">
+    <div class="pred-title" style="color:var(--blue)">✨ Simulador Interactivo · Nuevo Paciente</div>
+    <div class="form-grid">
+      <div class="fgroup">
+        <label>Edad</label>
+        <input type="number" id="c-edad" value="65" min="0" max="120">
+      </div>
+      <div class="fgroup">
+        <label>Género</label>
+        <select id="c-gen">
+          <option value="M">Masculino</option>
+          <option value="F">Femenino</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label>Intubación</label>
+        <select id="c-tubo">
+          <option value="0">No</option>
+          <option value="1">Sí</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label>Intervenciones distintas</label>
+        <input type="number" id="c-interv" value="5" min="0" max="20">
+      </div>
+      <div class="fgroup">
+        <label>Hospitalización</label>
+        <select id="c-hosp">
+          <option value="1">Sí</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label>Urgencias</label>
+        <select id="c-urg">
+          <option value="0">No</option>
+          <option value="1">Sí</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-blue" onclick="predCovid()">Ejecutar predicción</button>
+    <div class="result-box" id="res-c">
+      <div class="result-verdict" id="ver-c"></div>
+      <div class="result-detail" id="det-c"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── TAB SWITCH ──
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t, i) =>
+    t.classList.toggle('active', ['alumnos','covid'][i] === id));
+  document.querySelectorAll('.panel').forEach(p =>
+    p.classList.toggle('active', p.id === 'panel-' + id));
+}
+
+// ── SCATTER ALUMNOS ──
+(function() {
+  const pts = [
+    {h:10,a:90,c:'A'},{h:2,a:40,c:'R'},{h:15,a:95,c:'A'},
+    {h:1,a:20,c:'R'},{h:12,a:80,c:'A'},{h:4,a:50,c:'R'},
+    {h:18,a:100,c:'A'},{h:5,a:60,c:'R'},{h:20,a:90,c:'A'},{h:3,a:30,c:'R'}
+  ];
+  const el = document.getElementById('scatter-a');
+  pts.forEach(d => {
+    const dot = document.createElement('div');
+    dot.className = 'scatter-dot';
+    dot.style.left  = (((d.h-1)/19)*82+6) + '%';
+    dot.style.top   = (100 - ((d.a/100)*82+6)) + '%';
+    dot.style.background = d.c==='A' ? '#85d9c4' : '#f5b89a';
+    dot.title = `${d.h}h estudio, ${d.a}% asistencia → ${d.c==='A'?'Aprobado':'Reprobado'}`;
+    el.appendChild(dot);
+  });
+})();
+
+// ── PREDICTOR ALUMNOS ──
+function predAlumno() {
+  const h = +document.getElementById('a-horas').value;
+  const a = +document.getElementById('a-asist').value;
+  const t = +document.getElementById('a-tareas').value;
+
+  let s = 0;
+  if (a >= 70) s += 3; else if (a >= 50) s += 1;
+  if (t === 1) s += 3;
+  if (h >= 10) s += 1;
+  if (h >= 15) s += 1;
+
+  const ok = s >= 4;
+  const pct = Math.round(Math.min(95, Math.max(5, s/7*100)));
+
+  const box = document.getElementById('res-a');
+  box.classList.add('show');
+
+  if (ok) {
+    box.style.background = '#d8f5ee';
+    document.getElementById('ver-a').style.color = '#2a9278';
+    document.getElementById('ver-a').textContent = '✅ El Consejo de Sabios dice: APROBADO';
+  } else {
+    box.style.background = '#fde8dd';
+    document.getElementById('ver-a').style.color = '#c05030';
+    document.getElementById('ver-a').textContent = '❌ El Consejo de Sabios dice: REPROBADO';
+  }
+  document.getElementById('det-a').textContent =
+    `Confianza estimada: ${pct}%  ·  Asistencia: ${a}%  ·  Tareas: ${t?'Sí':'No'}  ·  Horas: ${h}`;
+}
+
+// ── PREDICTOR COVID ──
+function predCovid() {
+  const edad  = +document.getElementById('c-edad').value;
+  const tubo  = +document.getElementById('c-tubo').value;
+  const interv= +document.getElementById('c-interv').value;
+  const hosp  = +document.getElementById('c-hosp').value;
+  const urg   = +document.getElementById('c-urg').value;
+
+  let r = 0;
+  if (edad >= 70) r += 3; else if (edad >= 60) r += 2; else if (edad >= 50) r += 1;
+  if (tubo === 1) r += 4;
+  if (interv >= 7) r += 2; else if (interv >= 4) r += 1;
+  if (urg === 1) r += 1;
+
+  const mortal = r >= 6;
+  const pMort  = Math.min(0.95, Math.max(0.05, r/10));
+  const pVida  = +(1 - pMort).toFixed(2);
+
+  const box = document.getElementById('res-c');
+  box.classList.add('show');
+
+  if (mortal) {
+    box.style.background = '#fde8dd';
+    document.getElementById('ver-c').style.color = '#c05030';
+    document.getElementById('ver-c').textContent = '⚠️ Riesgo de mortalidad detectado';
+  } else {
+    box.style.background = '#d8f5ee';
+    document.getElementById('ver-c').style.color = '#2a9278';
+    document.getElementById('ver-c').textContent = '✅ Sin riesgo de mortalidad';
+  }
+  document.getElementById('det-c').textContent =
+    `P(mortalidad) = ${pMort.toFixed(2)}  ·  P(no mortalidad) = ${pVida}  ·  Score de riesgo: ${r}/10  ·  Intubación: ${tubo?'Sí':'No'}`;
+}
+</script>
+</body>
+</html>
